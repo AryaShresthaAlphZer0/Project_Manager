@@ -26,10 +26,20 @@ SECRET_KEY = 'django-insecure-6$)of5(^r%s)sk1mjv+2%fl=%2nz4jlevj58=5ukzm!ki9!!a2
 DEBUG = True
 
 ALLOWED_HOSTS = []
-AUTH_USER_MODEL='app.User'
-
+AUTH_USER_MODEL='management.User'
+# in TEMPLATES, set:
+LOGIN_URL = "login"
+LOGIN_REDIRECT_URL = "project_list"
+LOGOUT_REDIRECT_URL = "login"
 # Application definition
-
+REST_FRAMEWORK = {
+    "DEFAULT_AUTHENTICATION_CLASSES": [
+        "rest_framework.authentication.SessionAuthentication",
+    ],
+    "DEFAULT_PERMISSION_CLASSES": [
+        "rest_framework.permissions.IsAuthenticated",
+    ],
+}
 INSTALLED_APPS = [
     'django.contrib.admin',
     'django.contrib.auth',
@@ -37,7 +47,8 @@ INSTALLED_APPS = [
     'django.contrib.sessions',
     'django.contrib.messages',
     'django.contrib.staticfiles',
-    'app'
+    'management',
+    'rest_framework'
 ]
 
 MIDDLEWARE = [

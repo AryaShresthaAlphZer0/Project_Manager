@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<div class="card">
+    <h1>{{ user.username }}'s Profile</h1>
+
+    <p>Email: {{ user.email }}</p>
+
+    <h3>My Projects</h3>
+
+    {% for project in projects %}
+        <p>
+            <a href="{% url 'project_detail' project.id %}">
+                {{ project.name }}
+            </a>
+        </p>
+    {% empty %}
+        <p>No projects found.</p>
+    {% endfor %}
+</div>
+
+{% endblock %}

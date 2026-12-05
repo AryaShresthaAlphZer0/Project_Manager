@@ -1,0 +1,108 @@
+
+{% extends "base.html" %}
+
+{% block title %}{{ project.name }}{% endblock %}
+
+{% block content %}
+
+<h1>{{ project.name }}</h1>
+
+<p>{{ project.description }}</p>
+
+<p>Owner: {{ project.owner.username }}</p>
+
+<h3>Project Members</h3>
+
+<ul>
+    {% for member in project.members.all %}
+        <li>{{ member.username }}</li>
+    {% empty %}
+        <li>No members yet.</li>
+    {% endfor %}
+</ul>
+
+{% if is_owner %}
+    <a class="btn" href="{% url 'project_update' project.id %}">
+        Edit Project
+    </a>
+
+    <a class="btn danger" href="{% url 'project_delete' project.id %}">
+        Delete Project
+    </a>
+{% endif %}
+
+<hr>
+
+<h2>Tasks</h2>
+
+<a class="btn" href="{% url 'task_create' project.id %}">
+    + Add Task
+</a>
+
+<h3>Filter Tasks</h3>
+
+<form method="GET" action="{% url 'task_filter' project.id %}">
+
+    <label>Status</label>
+    <select name="status">
+        <option value="">All</option>
+        {% for value, label in task_statuses %}
+            <option value="{{ value }}">{{ label }}</option>
+        {% endfor %}
+    </select>
+
+    <label>Priority</label>
+    <select name="priority">
+        <option value="">All</option>
+        {% for value, label in task_priorities %}
+            <option value="{{ value }}">{{ label }}</option>
+        {% endfor %}
+    </select>
+
+    <label>Sort by</label>
+    <select name="sort">
+        <option value="created_at">Oldest first</option>
+        <option value="-created_at">Newest first</option>
+        <option value="due_date">Due date</option>
+        <option value="-due_date">Latest due date</option>
+    </select>
+
+    <button type="submit">Apply Filters</button>
+</form>
+
+{% for task in tasks %}
+
+    <div class="card">
+
+        <h3>
+            <a href="{% url 'task_detail' task.id %}">
+                {{ task.name }}
+            </a>
+        </h3>
+
+        <p>{{ task.description }}</p>
+
+        <p>Status: {{ task.get_status_display }}</p>
+
+        <p>Priority: {{ task.get_priority_display }}</p>
+
+        <p>
+            Assignee:
+            {% if task.assignee %}
+                {{ task.assignee.username }}
+            {% else %}
+                Unassigned
+            {% endif %}
+        </p>
+
+        <p>Due: {{ task.due_date|default:"No deadline" }}</p>
+
+    </div>
+
+{% empty %}
+
+    <p>No tasks found.</p>
+
+{% endfor %}
+
+{% endblock %}

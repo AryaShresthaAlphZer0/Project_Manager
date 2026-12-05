@@ -1,0 +1,74 @@
+
+{% extends "base.html" %}
+
+{% block title %}{{ task.name }}{% endblock %}
+
+{% block content %}
+
+<div class="card">
+
+    <h1>{{ task.name }}</h1>
+
+    <p>{{ task.description }}</p>
+
+    <p>Status: {{ task.get_status_display }}</p>
+
+    <p>Priority: {{ task.get_priority_display }}</p>
+
+    <p>
+        Assignee:
+        {{ task.assignee|default:"Unassigned" }}
+    </p>
+
+    <p>Due date: {{ task.due_date|default:"No deadline" }}</p>
+
+    <a class="btn" href="{% url 'task_update' task.id %}">
+        Edit Task
+    </a>
+
+    {% if is_owner %}
+        <form method="POST"
+              action="{% url 'task_delete' task.id %}">
+            {% csrf_token %}
+            <button class="danger" type="submit">
+                Delete Task
+            </button>
+        </form>
+    {% endif %}
+
+</div>
+
+<div class="card">
+
+    <h2>Comments</h2>
+
+    {% for comment in comments %}
+
+        <div>
+            <strong>{{ comment.author.username }}</strong>
+            <p>{{ comment.text }}</p>
+            <small>{{ comment.created_at }}</small>
+        </div>
+
+        <hr>
+
+    {% empty %}
+
+        <p>No comments yet.</p>
+
+    {% endfor %}
+
+    <h3>Add Comment</h3>
+
+    <form method="POST"
+          action="{% url 'add_comment' task.id %}">
+        {% csrf_token %}
+
+        {{ form.as_p }}
+
+        <button type="submit">Post Comment</button>
+    </form>
+
+</div>
+
+{% endblock %}
