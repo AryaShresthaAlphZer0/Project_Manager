@@ -69,10 +69,10 @@ def logout_view(request):
 def profile_view(request):
     return render(request, "profile.html", {
         "user": request.user,
-        "projects": Project.objects.filter(
-            Q(owner=request.user) |
-            Q(members=request.user)
-        ).distinct()
+        "projects": (
+             Project.objects.filter(owner=request.user)
+            .union(Project.objects.filter(members=request.user))
+)
     })
 
 

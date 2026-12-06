@@ -51,9 +51,12 @@ class TaskForm(forms.ModelForm):
         super().__init__(*args, **kwargs)
 
         if project is not None:
-            self.fields["assignee"].queryset = User.objects.filter(
-                Q(pk=project.owner_id) | Q(projects=project)
-            ).distinct()
+
+            owner = User.objects.filter(id=project.owner_id)
+
+            members = User.objects.filter(projects=project)
+
+            self.fields["assignee"].queryset = owner.union(members)
 
 
 class CommentForm(forms.ModelForm):
